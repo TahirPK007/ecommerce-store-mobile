@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -24,7 +24,7 @@ export default function ShopScreen() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("All");
 
-  async function load() {
+  const load = useCallback(async () => {
     try {
       setError(null);
       const data = await fetchProducts();
@@ -35,11 +35,14 @@ export default function ShopScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    load();
-  }, []);
+    const id = setTimeout(() => {
+      void load();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [load]);
 
   const filtered = useMemo(() => {
     let list = products;
